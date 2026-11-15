@@ -1,42 +1,87 @@
-# auto-bytes
+# AutoBytes — Conversor de Gramática Regular para AFND
 
-This template should help get you started developing with Vue 3 in Vite.
+Aplicação web que converte uma **Gramática Regular (GR)** em um **Autômato Finito Não Determinístico (AFND)** equivalente, mostrando a tabela de transições e os componentes formais do autômato gerado.
 
-## Recommended IDE Setup
+> Trabalho da disciplina de <!-- nome da disciplina -->, <!-- instituição -->, <!-- semestre/ano -->.
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+## Integrantes
 
-## Recommended Browser Setup
+<!-- - Nome 1 -->
+<!-- - Nome 2 -->
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+## Algoritmo de conversão
 
-## Type Support for `.vue` Imports in TS
+Dada a gramática **G = (V, T, P, S)**, o AFND **M = (Q, Σ, δ, q₀, F)** é construído assim:
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+| Componente | Construção |
+|---|---|
+| **Q** | `V ∪ {qf}`, em que `qf` é um novo estado final |
+| **Σ** | `T` |
+| **q₀** | `S` |
+| **F** | `{qf} ∪ { A ∈ V \| A → ε ∈ P }` |
 
-## Customize configuration
+Regras para a função de transição **δ**:
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+| Produção em P | Transição gerada |
+|---|---|
+| `A → aB` | `B ∈ δ(A, a)` |
+| `A → a` | `qf ∈ δ(A, a)` |
+| `A → ε` | `A` passa a ser estado final |
 
-## Project Setup
+### Exemplo
+
+Gramática:
+
+```
+S → aS | bA
+A → bA | b | ε
+```
+
+AFND resultante:
+
+- Q = {S, A, qf}
+- Σ = {a, b}
+- q₀ = S
+- F = {A, qf}
+
+| δ | a | b |
+|---|---|---|
+| → S | {S} | {A} |
+| \* A | ∅ | {A, qf} |
+| \* qf | ∅ | ∅ |
+
+Linguagem reconhecida: `a*b+`.
+
+## Tecnologias
+
+- [Vue 3](https://vuejs.org/) com Composition API e `<script setup>`
+- [TypeScript](https://www.typescriptlang.org/)
+- [Vite](https://vite.dev/)
+
+## Requisitos
+
+- Node.js `^22.18.0` ou `>=24.12.0`
+- npm
+
+## Como executar
+
+Instale as dependências:
 
 ```sh
 npm install
 ```
 
-### Compile and Hot-Reload for Development
+Rode em modo de desenvolvimento (com hot-reload):
 
 ```sh
 npm run dev
 ```
 
-### Type-Check, Compile and Minify for Production
+## Como usar
 
-```sh
-npm run build
-```
+1. Informe as produções da gramática, uma por linha, separando as alternativas com `|`. Por exemplo: `S -> aS | bA`.
+2. Use `ε` (ou <!-- símbolo alternativo aceito -->) para a produção vazia.
+3. O primeiro não terminal informado é o símbolo inicial.
+4. Clique em **Converter** para ver o AFND gerado: os conjuntos Q, Σ, q₀ e F e a tabela de transições.
+
+<!-- Ajuste esta seção conforme a interface implementada. -->
