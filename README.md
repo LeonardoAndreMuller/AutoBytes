@@ -1,6 +1,6 @@
 # AutoBytes — Conversor de Gramática Regular para AFND
 
-Aplicação web que converte uma **Gramática Regular (GR)** em um **Autômato Finito Não Determinístico (AFND)** equivalente, mostrando a tabela de transições e os componentes formais do autômato gerado.
+Aplicação web que converte uma **Gramática Regular (GR)** linear à direita em um **Autômato Finito Não Determinístico (AFND)** equivalente. A interface mostra o diagrama do autômato e destaca as transições e os estados alcançados a cada passo da simulação.
 
 > Trabalho da disciplina de <!-- nome da disciplina -->, <!-- instituição -->, <!-- semestre/ano -->.
 
@@ -55,6 +55,7 @@ Linguagem reconhecida: `a*b+`.
 ## Tecnologias
 
 - [Vue 3](https://vuejs.org/) com Composition API e `<script setup>`
+- Vuetify 3
 - [TypeScript](https://www.typescriptlang.org/)
 - [Vite](https://vite.dev/)
 
@@ -79,9 +80,7 @@ npm run dev
 
 ## Como usar
 
-1. Informe as produções da gramática, uma por linha, separando as alternativas com `|`. Por exemplo: `S -> aS | bA`.
-2. Use `ε` (ou <!-- símbolo alternativo aceito -->) para a produção vazia.
-3. O primeiro não terminal informado é o símbolo inicial.
-4. Clique em **Converter** para ver o AFND gerado: os conjuntos Q, Σ, q₀ e F e a tabela de transições.
-
-<!-- Ajuste esta seção conforme a interface implementada. -->
+1. Preencha os não-terminais, os terminais de um caractere e o símbolo inicial.
+2. Informe uma produção por linha. Use `→` ou `->` para separar os lados, `|` para separar alternativas e `ε` para a produção vazia.
+3. Clique em **Gerar autômato** para ver o diagrama.
+4. Clique em **Simular palavra** para acompanhar a leitura. Use **Anterior** e **Próximo** para navegar. Deixe o campo vazio para simular a palavra vazia.
