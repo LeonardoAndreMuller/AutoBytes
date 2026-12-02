@@ -6,11 +6,11 @@ Aplicação web que converte uma **Gramática Regular (GR)** linear à direita e
 
 ## Integrantes
 
-Leonardo Müller
-Lucas Garth
-Gabriel Schwerz
-Heloiza Dettenborn
-Alan Werner
+#### Leonardo Müller
+#### Lucas Garth
+#### Gabriel Schwerz
+#### Heloiza Dettenborn
+#### Alan Werner
 
 
 ## Algoritmo de conversão
