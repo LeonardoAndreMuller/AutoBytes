@@ -2,7 +2,7 @@
 
 Aplicação web que converte uma **Gramática Regular (GR)** linear à direita em um **Autômato Finito Não Determinístico (AFND)** equivalente. A interface mostra o diagrama do autômato e destaca as transições e os estados alcançados a cada passo da simulação.
 
-> Trabalho da disciplina de <!-- nome da disciplina -->, <!-- instituição -->, <!-- semestre/ano -->.
+> Trabalho da disciplina de Linguagens formais e compiladores.
 
 ## Integrantes
 
