@@ -6,8 +6,12 @@ Aplicação web que converte uma **Gramática Regular (GR)** linear à direita e
 
 ## Integrantes
 
-<!-- - Nome 1 -->
-<!-- - Nome 2 -->
+Leonardo Müller
+Lucas Garth
+Gabriel Schwerz
+Heloiza Dettenborn
+Alan Werner
+
 
 ## Algoritmo de conversão
 
