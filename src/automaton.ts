@@ -1,3 +1,7 @@
+import { gerarAutomato } from './services/gerarAutomato'
+import { percorrerPassos } from './services/percorrerAutomato'
+import type { Automato } from './types/automato'
+
 export interface Transition {
   from: string
   to: string
@@ -5,6 +9,7 @@ export interface Transition {
 }
 
 export interface Automaton {
+  model: Automato
   states: string[]
   alphabet: string[]
   initial: string
@@ -25,7 +30,7 @@ function symbols(value: string) {
 
 const productionArrow = /→|->/u
 
-function parseProduction(line: string, states: string[], alphabet: string[], number: number) {
+function parseProduction(line: string, states: string[], number: number) {
   const [left, right, ...extra] = line.split(productionArrow).map((part) => part.trim())
   if (!left || !states.includes(left) || !right || extra.length) {
     throw new Error(
@@ -33,21 +38,7 @@ function parseProduction(line: string, states: string[], alphabet: string[], num
     )
   }
 
-  const alternatives = right.split('|').map((alternative) => {
-    const production = alternative.replace(/\s+/gu, '')
-    if (production === 'ε') return null
-
-    const symbol = [...production][0]
-    const suffix = symbol ? production.slice(symbol.length) : ''
-    if (!symbol || !alphabet.includes(symbol) || (suffix && !states.includes(suffix))) {
-      throw new Error(
-        `Alternativa “${alternative.trim()}” inválida na produção ${number}. Use aB, a ou ε.`,
-      )
-    }
-    return { symbol, suffix }
-  })
-
-  return { left, alternatives }
+  return { nt: left, prod: right }
 }
 
 export function isCompleteProduction(line: string) {
@@ -82,51 +73,34 @@ export function convertGrammar(
     throw new Error('Use terminais de um caractere, distintos dos não-terminais e dos separadores.')
   }
 
+  // Reserva um estado final auxiliar sem colidir com os não-terminais da gramática.
   let final = 'F'
   while (states.includes(final)) final += '′'
-  const finals = new Set([final])
-  const transitions: Transition[] = []
-  const seen = new Set<string>()
   const lines = rules.split(/\r?\n/u).filter((line) => line.trim())
-  let productionCount = 0
-
-  for (const [index, line] of lines.entries()) {
-    const { left, alternatives } = parseProduction(line, states, alphabet, index + 1)
-
-    for (const alternative of alternatives) {
-      if (!alternative) {
-        finals.add(left)
-        continue
-      }
-      const { symbol, suffix } = alternative
-      const to = suffix || final
-      const key = JSON.stringify([left, symbol, to])
-      if (!seen.has(key)) {
-        transitions.push({ from: left, to, symbol })
-        seen.add(key)
-      }
-      productionCount++
-    }
-  }
-
   if (!lines.length) throw new Error('Informe pelo menos uma produção.')
+
+  const productions = lines.map((line, index) => parseProduction(line, states, index + 1))
+  const model = gerarAutomato(states, alphabet, initial, final, productions)
+  const transitions = model.estados.flatMap(({ id: from, transitions }) =>
+    [...transitions].flatMap(([symbol, destinations]) =>
+      destinations.map((to) => ({ from, to, symbol })),
+    ),
+  )
+  const productionCount = productions
+    .flatMap(({ prod }) => prod.split('|'))
+    .filter((alternative) => alternative.trim() !== 'ε').length
+
   return {
-    states: [initial, ...states.filter((state) => state !== initial), final],
-    alphabet,
-    initial,
-    finals,
+    model,
+    states: model.estados.map(({ id }) => id),
+    alphabet: model.terminais,
+    initial: model.inicial,
+    finals: model.finais ?? new Set([model.final]),
     transitions,
     productionCount,
   }
 }
 
 export function simulateWord(automaton: Automaton, word: string): SimulationStep[] {
-  let states = new Set([automaton.initial])
-  return [...word].map((symbol) => {
-    const transitions = automaton.transitions.filter(
-      (transition) => transition.symbol === symbol && states.has(transition.from),
-    )
-    states = new Set(transitions.map((transition) => transition.to))
-    return { symbol, states, transitions }
-  })
+  return [...percorrerPassos(automaton.model, word)]
 }

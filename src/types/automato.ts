@@ -12,6 +12,7 @@ export interface State {
 export interface Automato {
   inicial: string
   final: string
+  finais?: Set<string>
   terminais: string[]
   naoTerminais: string[]
   estados: State[]

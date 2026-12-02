@@ -30,7 +30,13 @@ const edges = computed(() => {
     const x = initialX + from * 166
     const target = initialX + to * 166
     const center = (x + target) / 2
-    const active = group.some((transition) => props.step?.transitions.includes(transition))
+    // O diagrama e a simulação criam objetos distintos para a mesma transição.
+    const active = props.step?.transitions.some(
+      ({ from, to, symbol }) =>
+        from === first.from &&
+        to === first.to &&
+        group.some((transition) => transition.symbol === symbol),
+    ) ?? false
     const label = group.map((transition) => transition.symbol).join(', ')
     if (from === to) {
       return [

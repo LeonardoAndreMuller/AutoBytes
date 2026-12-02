@@ -71,6 +71,7 @@ function clear() {
 
 function startSimulation() {
   if (!automaton.value || started.value) return
+  // O diagrama usa o passo selecionado para destacar transições e estados alcançados.
   steps.value = simulateWord(automaton.value, word.value)
   position.value = Math.min(1, steps.value.length)
   started.value = true
